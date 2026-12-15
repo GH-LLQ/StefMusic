@@ -127,20 +127,49 @@ fn exe_dir() -> PathBuf {
 }
 
 /// Installed builds live under Program Files (read-only for normal users),
-/// while portable builds can keep their data next to the exe. Use the exe
-/// directory when writable, otherwise fall back to LOCALAPPDATA.
+/// while portable builds can keep their data next to the exe. Windows keeps
+/// that portable behavior; macOS and Linux use the platform data directory
+/// because their executable locations are normally read-only.
 fn writable_data_dir() -> PathBuf {
+    let dir = platform_data_dir();
+    let _ = fs::create_dir_all(&dir);
+    dir
+}
+
+#[cfg(target_os = "windows")]
+fn platform_data_dir() -> PathBuf {
     let exe = exe_dir();
-    if let Ok(probe) = fs::write(exe.join(".stef-write-test"), b"1") {
+    if fs::write(exe.join(".stef-write-test"), b"1").is_ok() {
         let _ = fs::remove_file(exe.join(".stef-write-test"));
         return exe;
     }
     let base = std::env::var_os("LOCALAPPDATA")
         .map(PathBuf::from)
         .unwrap_or_else(std::env::temp_dir);
-    let dir = base.join("StefMusic");
-    let _ = fs::create_dir_all(&dir);
-    dir
+    base.join("StefMusic")
+}
+
+#[cfg(target_os = "macos")]
+fn platform_data_dir() -> PathBuf {
+    let base = std::env::var_os("HOME")
+        .map(PathBuf::from)
+        .unwrap_or_else(std::env::temp_dir);
+    base.join("Library")
+        .join("Application Support")
+        .join("StefMusic")
+}
+
+#[cfg(all(unix, not(target_os = "macos")))]
+fn platform_data_dir() -> PathBuf {
+    if let Some(xdg) = std::env::var_os("XDG_DATA_HOME") {
+        if !xdg.is_empty() {
+            return PathBuf::from(xdg).join("StefMusic");
+        }
+    }
+    let base = std::env::var_os("HOME")
+        .map(PathBuf::from)
+        .unwrap_or_else(std::env::temp_dir);
+    base.join(".local").join("share").join("StefMusic")
 }
 
 fn cover_cache_dir() -> PathBuf {
@@ -701,17 +730,21 @@ fn init_window(app: &tauri::App) -> tauri::Result<()> {    // WebView2 用户数
     };
     let _ = fs::create_dir_all(&data_dir);
 
-    // 目标物理像素约 1185×857：本机 scale_factor 上报 1.0 但实际 1.25，
-    // 所以请求尺寸要除以它，否则窗口会大 25% 并超出屏幕。
-    const UI_SCALE: f64 = 1.25;
+    // Windows WebView2 has historically needed the 1.25 correction; macOS
+    // uses the real monitor scale factor (Retina is normally 2.0).
+    let mut window_scale = 1.25_f64;
     let settings = load_settings();
     let (mut pw, mut ph) = (990.0_f64, 716.0_f64);
     let mut saved_logical: Option<(f64, f64)> = None;
     if let Some(monitor) = app.primary_monitor()? {
+        #[cfg(not(target_os = "windows"))]
+        {
+            window_scale = monitor.scale_factor().max(0.1);
+        }
         let work = monitor.work_area();
         let avail_w = work.size.width as f64 * 0.94;
         let avail_h = work.size.height as f64 * 0.94;
-        let mut tw = (avail_w * 0.66).min(1200.0 * UI_SCALE);
+        let mut tw = (avail_w * 0.66).min(1200.0 * window_scale);
         let mut th = tw * 868.0 / 1200.0;
         if th > avail_h {
             th = avail_h;
@@ -745,7 +778,7 @@ fn init_window(app: &tauri::App) -> tauri::Result<()> {    // WebView2 用户数
             }
         }
     }
-    let (win_w, win_h) = saved_logical.unwrap_or((pw / UI_SCALE, ph / UI_SCALE));
+    let (win_w, win_h) = saved_logical.unwrap_or((pw / window_scale, ph / window_scale));
 
     let gpu_accel = settings.gpu_accel.unwrap_or(true);
     let browser_args = if gpu_accel {

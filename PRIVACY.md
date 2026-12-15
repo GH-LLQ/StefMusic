@@ -7,8 +7,10 @@ system.
 
 Depending on the build, data is stored in one of these locations:
 
-- Portable build: next to `StefMusic.exe`
-- Installed build: `%LOCALAPPDATA%\StefMusic`
+- Portable Windows build: next to `StefMusic.exe`
+- Installed Windows build: `%LOCALAPPDATA%\StefMusic`
+- macOS: `~/Library/Application Support/StefMusic`
+- Linux: `$XDG_DATA_HOME/StefMusic` or `~/.local/share/StefMusic`
 
 This includes:
 

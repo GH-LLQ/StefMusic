@@ -78,8 +78,12 @@ stored in:
 %LOCALAPPDATA%\StefMusic
 ```
 
-The portable ZIP does not require installation. In portable mode, data stays
-next to the executable.
+On macOS, data is stored under `~/Library/Application Support/StefMusic`.
+On Linux, it is stored under `$XDG_DATA_HOME/StefMusic` or
+`~/.local/share/StefMusic`.
+
+The portable ZIP does not require installation. In portable mode on Windows,
+data stays next to the executable.
 
 The current build is **unsigned**. Windows SmartScreen may show a warning on
 first launch. Only run builds you obtained from the official GitHub Releases
@@ -125,6 +129,33 @@ src-tauri/target/release/bundle/nsis/
 The NSIS configuration uses `installMode: "perMachine"`, which requires
 administrator approval for installation.
 
+### macOS build
+
+macOS builds must run on a Mac or a macOS GitHub Actions runner. Build a
+universal Intel + Apple Silicon DMG with:
+
+```bash
+npx --yes @tauri-apps/cli@2 build --bundles dmg --target universal-apple-darwin
+```
+
+The repository includes a **macOS build** workflow
+(`.github/workflows/macos.yml`) which can be started from the Actions tab and
+uploads the `.dmg` as an artifact.
+
+The current macOS build is unsigned. Gatekeeper may require right-click → Open,
+or an Apple Developer ID signature and notarization for public distribution.
+
+### Linux build
+
+Linux builds should run on Linux (or an Ubuntu GitHub Actions runner). Install
+WebKitGTK, libappindicator, librsvg, patchelf and ALSA development packages, then:
+
+```bash
+npx --yes @tauri-apps/cli@2 build --bundles deb,appimage
+```
+
+Linux packaging has not yet been validated as thoroughly as Windows and macOS.
+
 ## Project layout
 
 ```text
@@ -157,7 +188,10 @@ lyrics provider. See [PRIVACY.md](PRIVACY.md) for details.
 - M4A demuxing and Opus decoding are not yet complete.
 - Linux support is not verified; the repository does not currently publish a
   tested Linux build.
-- The Windows build is unsigned.
+- The Windows build is unsigned. The macOS build is also unsigned; Gatekeeper
+  may require right-click → Open or a Developer ID signature/notarization.
+- macOS support is being brought up through GitHub Actions; tray, audio-device
+  and window-manager behavior still need testing on real Macs.
 - Tray minimisation is experimental on Windows 11. New tray icons may be placed
   in the taskbar's hidden-icon overflow (`^`) instead of the visible tray area.
 - The application is a single-window Tauri app with a large `main.js`; further
