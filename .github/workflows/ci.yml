@@ -27,3 +27,24 @@ jobs:
 
       - name: Check Rust
         run: cargo check --locked --manifest-path src-tauri/Cargo.toml
+
+  check-macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check frontend syntax
+        run: |
+          for f in app/src/*.js; do
+            node --check "$f" || exit 1
+          done
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Check Rust
+        run: cargo check --locked --manifest-path src-tauri/Cargo.toml
