@@ -1,5 +1,6 @@
 # Build outputs
 src-tauri/target/
+src-tauri/gen/schemas/
 .cargo/
 .rustup/
 .tools/
