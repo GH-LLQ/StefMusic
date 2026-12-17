@@ -21,8 +21,11 @@ use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{Manager, WebviewWindow};
 
-/// symphonia 能解的常见格式。wma 不在此列（没有解码器，列出来只会点了不出声）。
-const AUDIO_EXT: [&str; 7] = ["mp3", "flac", "wav", "ogg", "m4a", "aac", "opus"];
+/// symphonia 能解的常见格式。wma/ape/wv/dsf 不在此列（没有对应解码器，列出来只会点了不出声）。
+const AUDIO_EXT: &[&str] = &[
+    "mp1", "mp2", "mp3", "flac", "wav", "aif", "aiff", "aifc", "caf", "ogg", "oga", "m4a", "m4b",
+    "aac",
+];
 
 #[derive(Serialize, Clone)]
 pub struct Track {
