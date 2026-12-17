@@ -47,23 +47,25 @@ switch. The app is designed for Windows; Linux builds are not validated yet.
 The library scanner currently recognises these extensions:
 
 ```text
-mp3  flac  wav  ogg  m4a  aac  opus
+mp1  mp2  mp3  flac  wav  aif  aiff  aifc  caf  ogg  oga  m4a  m4b  aac
 ```
 
-Actual decoding support is narrower:
+Decoding support:
 
 | Format | Status |
 |---|---|
-| MP3 | Supported |
+| MP1 / MP2 / MP3 | Supported |
 | FLAC | Supported |
 | WAV / PCM / ADPCM | Supported for common files |
+| AIFF / AIFF-C | Supported |
+| CAF | Supported for PCM and ALAC; AAC and Opus in CAF are not supported |
 | OGG Vorbis | Supported |
-| AAC (ADTS `.aac`) | Supported |
-| M4A | Scanned, but the MP4 demuxer is not currently enabled |
-| Opus | Scanned, but no Opus decoder is bundled |
+| AAC (ADTS `.aac`) | Supported (AAC-LC) |
+| M4A / M4B | Supported for AAC-LC and ALAC |
 
-Unusual codecs inside WAV/OGG containers may not play. If a file appears in the
-library but does not play, that is a known limitation rather than a UI bug.
+Unusual codecs inside container files, Opus, HE-AAC, WMA, APE, WavPack and DSD
+are not supported. If a file appears in the library but does not play, that is a
+known limitation rather than a UI bug.
 
 ## Windows installation
 
@@ -185,7 +187,8 @@ lyrics provider. See [PRIVACY.md](PRIVACY.md) for details.
 
 ## Known limitations
 
-- M4A demuxing and Opus decoding are not yet complete.
+- Opus, HE-AAC, WMA, APE, WavPack and DSD are not supported; AAC and Opus inside
+  CAF containers are also not supported.
 - Linux support is not verified; the repository does not currently publish a
   tested Linux build.
 - The Windows build is unsigned. The macOS build is also unsigned; Gatekeeper
