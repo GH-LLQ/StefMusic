@@ -1764,6 +1764,7 @@ function applyTheme() {
 function dotDefaults() {
   if (S.skin === "white") return { title: "#26313c", time: "#4f5b67" };
   if (S.skin === "silver") return { title: "#b4541e", time: "#4b525b" };
+  if (S.skin === "mk7") return { title: "#ff7a5c", time: "#f2e6da" };
   return { title: "#ffb37a", time: "#d9c2a8" };
 }
 
@@ -6124,7 +6125,13 @@ function bind() {
       toast(`随机范围：${label}`);
     });
   }
-  const SKIN_NAMES = { dark: "曜石黑", white: "烤漆白", walnut: "胡桃木", silver: "银灰" };
+  const SKIN_NAMES = {
+    dark: "曜石黑",
+    white: "烤漆白",
+    walnut: "胡桃木",
+    silver: "银灰",
+    mk7: "SL-1200MK7",
+  };
   const skinSel = $("#mineSkin");
   if (skinSel) {
     skinSel.value = S.skin;

@@ -26,7 +26,7 @@ switch. The app is designed for Windows; Linux builds are not validated yet.
 - Global search across cabinet tracks, with keyboard navigation.
 - Favourites, play statistics, persistent last-play state and user-data
   import/export.
-- Built-in skins: dark, white, walnut and silver.
+- Built-in skins: dark, white, walnut, silver and SL-1200MK7.
 - Chinese / English UI switching.
 - Optional online lyrics with LRCLIB, lyrics.ovh and vkeys sources.
 - Optional GPU acceleration setting. On integrated GPUs, GPU compositing can
@@ -106,7 +106,7 @@ node serve.mjs --port 4310
 ```
 
 Open `http://127.0.0.1:4310`. Use `?nofx` to disable animations and
-`?skin=dark|white|walnut|silver` to preview a skin.
+`?skin=dark|white|walnut|silver|mk7` to preview a skin.
 
 ### Desktop development
 
